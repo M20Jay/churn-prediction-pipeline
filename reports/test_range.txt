@@ -1,0 +1,15 @@
+Test customers: 1409   churners: 374 (26.5%)   threshold: 0.1984
+Flagged: 681   (bootstrap: 1000 resamples, seed 42)
+
+Measure                        Point                 95% range
+ROC-AUC                       0.8458          0.8237 to 0.8663
+PR-AUC                        0.6576          0.6049 to 0.7060
+Brier                         0.1358          0.1248 to 0.1457
+Cost, model                      946               872 to 1026
+Cost, flag everyone             1409              1409 to 1409
+Cost, flag nobody               1870              1700 to 2035
+Saved vs flag everyone           463                383 to 537
+Saved vs flag nobody             924               781 to 1063
+
+Cost rule: 1 per customer flagged (offer) + 5 per churner not flagged.
+Reproduces the notebook (ROC-AUC 0.8458, PR-AUC 0.6576, cost 946): True

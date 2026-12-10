@@ -15,14 +15,14 @@ An end-to-end churn prediction system for a telecom company (7,043 customers, 26
 | Metric | Result |
 |---|---|
 | Cross-validated ROC-AUC (5-fold, training data only) | 0.848 ± 0.011 |
-| Held-out test ROC-AUC | 0.8458 |
-| Test PR-AUC (no-skill baseline = 0.265) | 0.6576 |
-| Test Brier score (baseline ≈ 0.195) | 0.1358 |
+| Held-out test ROC-AUC | 0.8458 (95% range 0.824 to 0.866) |
+| Test PR-AUC (no-skill baseline = 0.265) | 0.6576 (95% range 0.605 to 0.706) |
+| Test Brier score (baseline ≈ 0.195) | 0.1358 (95% range 0.125 to 0.146) |
 | Decision threshold | 0.198 (from the cost rule) |
 | Test recall / precision at that threshold | 0.858 / 0.471 |
-| Test cost (1,409 customers) | 946, versus 1,870 offering no one and 1,409 offering everyone |
+| Test cost (1,409 customers) | 946 (95% range 872 to 1,026), versus 1,870 offering no one and 1,409 offering everyone |
 
-With an offer costing 1 and a lost customer costing 5, the model's decisions cost about 49% less than doing nothing and about 33% less than offering everyone.
+With an offer costing 1 and a lost customer costing 5, the model's decisions cost about 49% less than doing nothing and about 33% less than offering everyone. The saving against offering everyone is 463 (95% range 383 to 537). The ranges come from resampling the 1,409 test customers 1,000 times (`reports/test_range.txt`). See `MODEL_CARD.md` for the full evaluation, assumptions and limits.
 
 ---
 
@@ -133,7 +133,7 @@ Prediction logging needs PostgreSQL. If it is unreachable, the API logs a warnin
 
 ## Tests and CI
 
-The API has six automated tests in `tests/test_api.py`: a health check, the response fields, a high-risk and a low-risk customer, and two invalid-input cases that must return 422.
+The API has six automated tests in `tests/test_api.py`: a health check, the response fields, a high-risk and a low-risk customer, and two invalid-input cases that must return 422. The cost rule in `src/evaluation.py` has eight more tests in `tests/test_evaluation.py`, including a check that, with honest probabilities, the best threshold is close to 1/5.
 
 Run them locally:
 
@@ -173,6 +173,8 @@ This pipeline currently ends at prediction and segmentation. The natural next in
 ## Limitations
 - The costs (1 per offer, 5 per lost customer) are assumptions. The threshold should be recomputed with the business's real figures.
 - The dataset is a single snapshot with no timestamps, so there is no time-based split.
+- The first (leaky) version used the same train/test split, so I had seen the test set before this pass, although every choice here was made on the training data only.
+- I have not checked whether error rates differ by gender, senior citizen, partner or dependents, which the model uses as inputs.
 - Retention outcomes are not fed back into training.
 - The Grafana dashboard was built on version 1 predictions. Version 2 logs `model_version = v2.0`.
 
